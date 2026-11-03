@@ -36,6 +36,8 @@ export interface ContactCheckArgs {
   sender_country?: string | null;
   recipient_country?: string | null;
   company_number?: string | number | null;
+  company_name?: string | null;
+  recipient_name?: string | null;
   suppressed?: boolean | string | number | null;
 }
 
@@ -128,6 +130,8 @@ export function checkInputFromArgs(args: ContactCheckArgs): CheckInput {
     existing_customer: coerceBool(args.existing_customer, "existing_customer") ?? false,
     pitch_relevant: coerceBool(args.pitch_relevant, "pitch_relevant"),
     company_number: blankToUndefined(args.company_number),
+    company_name: blankToUndefined(args.company_name),
+    recipient_name: blankToUndefined(args.recipient_name),
     recipient_country: blankToUndefined(args.recipient_country),
     suppressed: coerceBool(args.suppressed, "suppressed"),
   };

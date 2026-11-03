@@ -102,6 +102,9 @@ const KNOWN_FIELDS = new Set([
   "recipient_country",
   "default_recipient_country",
   "suppressed",
+  "company_name",
+  "recipient_name",
+  "email",
 ]);
 
 const UPPER_FIELDS = new Set(["sender_country", "recipient_country", "default_recipient_country"]);
@@ -174,6 +177,15 @@ export function buildCheckBody(input: CheckInput): Record<string, unknown> {
   if (fields.recipient_country) body.recipient_country = fields.recipient_country;
   if (fields.default_recipient_country) body.default_recipient_country = fields.default_recipient_country;
   if (fields.suppressed !== undefined) body.suppressed = fields.suppressed;
+  if (fields.company_name) body.company_name = fields.company_name;
+  if (fields.recipient_name) body.recipient_name = fields.recipient_name;
+  if (fields.email) {
+    const draft: Record<string, string> = { body: fields.email.body };
+    if (fields.email.subject) draft.subject = fields.email.subject;
+    if (fields.email.from_name) draft.from_name = fields.email.from_name;
+    if (fields.email.from_email) draft.from_email = fields.email.from_email;
+    body.email = draft;
+  }
   for (const [key, value] of Object.entries(extras)) {
     if (!(key in body)) body[key] = value;
   }

@@ -56,6 +56,16 @@ export const checkInputSchema = z
     recipient_country: countryCode("recipient_country").optional(),
     default_recipient_country: countryCode("default_recipient_country").optional(),
     suppressed: flag("suppressed").optional(),
+    company_name: text("company_name").optional(),
+    recipient_name: text("recipient_name").optional(),
+    email: z
+      .object({
+        subject: text("email.subject").optional(),
+        body: text("email.body"),
+        from_name: text("email.from_name").optional(),
+        from_email: text("email.from_email").optional(),
+      })
+      .optional(),
   })
   .refine((data) => Boolean(data.recipient_email || data.recipient_domain), {
     message: RECIPIENT_REQUIRED_MESSAGE,
@@ -78,6 +88,8 @@ export const contactCheckInputSchema = z.object({
   sender_country: z.string().default("GB").describe(D.sender_country),
   recipient_country: z.string().optional().describe(D.recipient_country),
   company_number: z.string().optional().describe(D.company_number),
+  company_name: z.string().optional().describe(D.company_name),
+  recipient_name: z.string().optional().describe(D.recipient_name),
   suppressed: z.boolean().optional().describe(D.suppressed),
 });
 
@@ -130,6 +142,8 @@ const CONTACT_CHECK_PARAMETERS: JsonSchemaObject = {
     sender_country: { type: "string", default: "GB", description: D.sender_country },
     recipient_country: { type: "string", description: D.recipient_country },
     company_number: { type: "string", description: D.company_number },
+    company_name: { type: "string", description: D.company_name },
+    recipient_name: { type: "string", description: D.recipient_name },
     suppressed: { type: "boolean", description: D.suppressed },
   },
   additionalProperties: false,

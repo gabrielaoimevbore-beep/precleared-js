@@ -4,7 +4,7 @@ TypeScript and JavaScript client for [Precleared](https://precleared.dev), a col
 
 One call per recipient, before the first cold email, answers one question: is it legal to send this person a cold or marketing email? Precleared looks the recipient up live (for the UK: Companies House, the domain and the company website) and applies the local rules. It returns a verdict, the rule that decided it with its source, what the footer must include, the next step and a signed receipt.
 
-It covers eight countries: the UK (PECR and UK GDPR), the US (CAN-SPAM), Canada (CASL), Germany (UWG), France (CPCE and CNIL guidance), Australia (Spam Act 2003), Ireland (S.I. 336/2011) and the Netherlands (Telecommunicatiewet).
+It covers twelve countries: the UK (PECR and UK GDPR), the US (CAN-SPAM), Canada (CASL), Germany (UWG), France (CPCE and CNIL guidance), Australia (Spam Act 2003), Ireland (S.I. 336/2011), the Netherlands (Telecommunicatiewet), Spain (LSSI), Italy (Privacy Code), Latvia (Information Society Services Law) and the United Arab Emirates (PDPL).
 
 Decision support with sources, not legal advice.
 
@@ -28,7 +28,7 @@ const result = await client.check({ recipient_email: "jane@acme.co.uk", pitch: "
 if (result.verdict === "ok_to_email") send(result.footer_text); else console.log(result.verdict, result.next_step);
 ```
 
-`check()` takes the same fields as the API: `recipient_email` or `recipient_domain`, `pitch`, `address_source` (`published`, `bought`, `scraped`, `given` or `unknown`), `sender_country` (default `GB`), `existing_customer`, `pitch_relevant`, `company_number`, `recipient_country`, `default_recipient_country` and `suppressed`.
+`check()` takes the same fields as the API: `recipient_email` or `recipient_domain`, `pitch`, `address_source` (`published`, `bought`, `scraped`, `given` or `unknown`), `sender_country` (`GB`, `US`, `AE` or `CA`, default `GB`), `existing_customer`, `pitch_relevant`, `company_number`, `company_name`, `recipient_name`, `recipient_country`, `default_recipient_country`, `suppressed` and `email`. Pass the draft in `email` (`{ subject, body, from_name, from_email }`) and the result's `email_check` says whether its footer has an opt-out, names the sender and, where the rule needs one, carries a postal address; the draft is not stored.
 
 `address_source` defaults to `unknown` and is always sent (the API treats a missing value as `unknown` too). It changes verdicts, so never pass `published` unless the recipient put the address on their website or a public listing for people to contact them.
 
@@ -88,7 +88,7 @@ Each address gets one line: `send`, `hold` or `error`, with the verdict, the rul
 A hold wins over an error, so a hook that stops on `2` never sends to a held address. Treat `1` as "don't send yet".
 
 - `--stdin` reads addresses from standard input, one per line. Lines without an `@` (phone numbers, blank lines, `#` notes) are skipped. `Name <address>` and the first column of a CSV work too. Each address is checked once.
-- `--sender-country` (`GB`, `US` or `AE`, default `GB`), `--address-source` (default `unknown`), `--pitch`, `--recipient-country` and `--default-country` are the fields `check()` takes. `PRECLEARED_SENDER_COUNTRY`, `PRECLEARED_ADDRESS_SOURCE` and `PRECLEARED_PITCH` set defaults.
+- `--sender-country` (`GB`, `US`, `AE` or `CA`, default `GB`), `--address-source` (default `unknown`), `--pitch`, `--recipient-country` and `--default-country` are the fields `check()` takes. `PRECLEARED_SENDER_COUNTRY`, `PRECLEARED_ADDRESS_SOURCE` and `PRECLEARED_PITCH` set defaults.
 - `--log FILE` (or `PRECLEARED_LOG`) adds a JSON line per address: the decision, verdict, rule, next step, footer requirement and receipt id. Hooks usually throw the output away, so this is where to look later.
 - Definite answers are kept for 30 days in `~/.precleared/cache.json`, so a follow-up to the same person doesn't spend another check. The file holds hashes, not addresses, and `unknown` is never kept. `--cache-days N` changes the 30 days; `--no-cache` turns it off.
 - Checks run four at a time (`--concurrency`) and start at most once a second, inside the limit of 60 a minute. After a `rate_limited` answer the command waits and tries again. After a bad key, a 402 or the end of the day's free checks it stops and says what to do.
@@ -117,7 +117,7 @@ Any other tool that runs a command before sending and reads its exit code can us
 
 ## Framework tools
 
-Each helper exposes the same two tools, `contact_check` and `verify_receipt`, with descriptions that tell the model when to call them: before the first cold email to anyone who is not already a customer, in the UK, US, Canada, Germany, France, Australia, Ireland or the Netherlands, and not for transactional email. The tools return compact text (verdict, rule, footer_text, next_step, receipt URL) rather than the whole JSON. Pass `{ format: "json" }` for objects instead.
+Each helper exposes the same two tools, `contact_check` and `verify_receipt`, with descriptions that tell the model when to call them: before the first cold email to anyone who is not already a customer, in the UK, US, Canada, Germany, France, Australia, Ireland, the Netherlands, Spain, Italy, Latvia or the UAE, and not for transactional email. The tools return compact text (verdict, rule, footer_text, next_step, receipt URL) rather than the whole JSON. Pass `{ format: "json" }` for objects instead.
 
 Each helper lives in its own entry point and loads its framework only when you call it, so the main `precleared` import never depends on a framework. The factories are `async` for that reason.
 

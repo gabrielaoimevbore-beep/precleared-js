@@ -123,7 +123,7 @@ try {
   ]) {
     const schema = schemas.jsonSchema();
     assert.equal(schema.contact_check.name, "contact_check");
-    assert.equal(Object.keys(schema.contact_check.parameters.properties).length, 10);
+    assert.equal(Object.keys(schema.contact_check.parameters.properties).length, 12);
     assert.ok(schemas.contactCheckInputSchema.safeParse({ recipient_email: "a@b.co" }).success);
     console.log(`${label}: schemas OK`);
   }

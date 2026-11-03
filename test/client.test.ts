@@ -64,8 +64,8 @@ describe("check(): success path", () => {
     expect(request.url).toBe("https://precleared.dev/api/v1/check");
     expect(mock.header("content-type")).toBe("application/json");
     expect(mock.header("accept")).toBe("application/json");
-    expect(mock.header("user-agent")).toBe("precleared-js/0.2.0");
-    expect(DEFAULT_USER_AGENT).toBe("precleared-js/0.2.0");
+    expect(mock.header("user-agent")).toBe("precleared-js/0.3.0");
+    expect(DEFAULT_USER_AGENT).toBe("precleared-js/0.3.0");
     expect(mock.header("authorization")).toBeUndefined();
 
     expect(mock.lastJson()).toEqual({
@@ -420,5 +420,41 @@ describe("health()", () => {
     expect(health.status).toBe("degraded");
     expect(health.mcp_ok).toBe(false);
     expect(health.worker_ok).toBeNull();
+  });
+});
+
+describe("check(): 0.3.0 fields", () => {
+  it("sends company_name, recipient_name and the draft email, and keeps email_check", async () => {
+    const { client, mock } = makeClient(
+      jsonResponse(200, {
+        ...OK_PAYLOAD,
+        email_check: { status: "fail", country: "US", requirements: [], missing: ["postal_address"], footer_text: null, note: "Presence checks for US." },
+        charged: true,
+      }),
+    );
+    const result = await client.check({
+      recipient_email: "sales@precleared.dev",
+      sender_country: "ca",
+      company_name: " Acme Ltd ",
+      recipient_name: "Jane Smith",
+      email: { subject: "Hi", body: "Hello {{unsubscribe}}", from_name: "Sam", from_email: "" },
+    });
+    const sent = mock.lastJson();
+    expect(sent).toMatchObject({
+      sender_country: "CA",
+      company_name: "Acme Ltd",
+      recipient_name: "Jane Smith",
+      email: { subject: "Hi", body: "Hello {{unsubscribe}}", from_name: "Sam" },
+    });
+    expect(sent.email).not.toHaveProperty("from_email");
+    expect(result.email_check?.status).toBe("fail");
+    expect(result.email_check?.missing).toEqual(["postal_address"]);
+    expect(result.charged).toBe(true);
+  });
+
+  it("rejects a draft without a body before sending", async () => {
+    const { client, mock } = makeClient();
+    await expect(client.check({ recipient_email: "a@b.co", email: { subject: "Hi" } as never })).rejects.toBeInstanceOf(ValidationError);
+    expect(mock.requests.length).toBe(0);
   });
 });

@@ -61,7 +61,7 @@ check
   --stdin                 Read addresses from standard input, one per line.
                           Lines without an @ (phone numbers, blanks, # notes)
                           are skipped.
-  --sender-country CC     Where you send from: GB, US or AE. Default GB.
+  --sender-country CC     Where you send from: GB, US, AE or CA. Default GB.
   --address-source SRC    How you got the addresses: published, bought,
                           scraped, given or unknown. Default unknown.
   --pitch TEXT            What you are offering, in one sentence.

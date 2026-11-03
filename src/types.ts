@@ -35,8 +35,18 @@ export interface CheckInput {
    * contact them.
    */
   address_source?: AddressSource | null;
-  /** Two-letter code for where you send from. Default `GB`. */
+  /** Two-letter code for where you send from: `GB`, `US`, `AE` or `CA`. Default `GB`. */
   sender_country?: string | null;
+  /** The recipient's company or organisation name, if you have it. */
+  company_name?: string | null;
+  /** The recipient's full name, if you have it. Used during the check and not stored. */
+  recipient_name?: string | null;
+  /**
+   * The draft email, if you want the answer to say whether its footer meets
+   * the rule for the recipient's country (`email_check` in the result). The
+   * draft is not stored; only its hash goes on the receipt.
+   */
+  email?: DraftEmail | null;
   /** True if the recipient has bought from you. Default false. */
   existing_customer?: boolean | null;
   /** Whether the pitch relates to the recipient's role. */
@@ -49,6 +59,36 @@ export interface CheckInput {
   default_recipient_country?: string | null;
   /** True if the address is on your own suppression list. */
   suppressed?: boolean | null;
+}
+
+/** A draft email passed with a check, so its footer can be checked. */
+export interface DraftEmail {
+  subject?: string | null;
+  /** Plain text or HTML, including the footer and any merge tags such as `{{unsubscribe}}`. */
+  body: string;
+  from_name?: string | null;
+  from_email?: string | null;
+}
+
+/** One footer requirement checked against the draft. `met` is null when it cannot be judged. */
+export interface EmailRequirement {
+  key: "opt_out" | "sender_identity" | "postal_address" | "commercial_nature" | string;
+  required: boolean;
+  met: boolean | null;
+  detail: string;
+  [key: string]: unknown;
+}
+
+/** Returned when a draft was passed in `email`: does its footer meet the rule? */
+export interface EmailCheck {
+  status: "pass" | "fail" | string;
+  country: string | null;
+  requirements: EmailRequirement[];
+  /** Keys that are required and not met. */
+  missing: string[];
+  footer_text: string | null;
+  note: string | null;
+  [key: string]: unknown;
 }
 
 /**
@@ -146,6 +186,10 @@ export interface CheckResult {
   disclaimer: string | null;
   /** Version of the rule set used. */
   rules_version: string | null;
+  /** Only when a draft was passed in `email`: whether its footer meets the rule. */
+  email_check?: EmailCheck | null;
+  /** False when the answer was free: no rule applied, a re-check within a day, or an address on your opt-out list. */
+  charged?: boolean | null;
   [key: string]: unknown;
 }
 
