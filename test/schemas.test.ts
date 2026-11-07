@@ -146,7 +146,7 @@ describe("descriptions", () => {
     for (const phrase of [
       "before the first cold email",
       "not already a customer",
-      "UK, US, Canada, Germany, France, Australia, Ireland, the Netherlands, Spain, Italy, Latvia or the UAE",
+      "UK, US, Canada, Germany, France, Australia, Ireland, the Netherlands, Spain, Italy, Latvia, the UAE, Egypt or Qatar",
       "Not needed for transactional email",
       "ok_to_email means send, with a footer that meets footer_text",
       "consent_needed and blocked mean do not send",

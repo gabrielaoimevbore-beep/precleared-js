@@ -4,7 +4,7 @@ TypeScript and JavaScript client for [Precleared](https://precleared.dev), a col
 
 One call per recipient, before the first cold email, answers one question: is it legal to send this person a cold or marketing email? Precleared looks the recipient up live (for the UK: Companies House, the domain and the company website) and applies the local rules. It returns a verdict, the rule that decided it with its source, what the footer must include, the next step and a signed receipt.
 
-It covers twelve countries: the UK (PECR and UK GDPR), the US (CAN-SPAM), Canada (CASL), Germany (UWG), France (CPCE and CNIL guidance), Australia (Spam Act 2003), Ireland (S.I. 336/2011), the Netherlands (Telecommunicatiewet), Spain (LSSI), Italy (Privacy Code), Latvia (Information Society Services Law) and the United Arab Emirates (PDPL).
+It covers fourteen countries: the UK (PECR and UK GDPR), the US (CAN-SPAM), Canada (CASL), Germany (UWG), France (CPCE and CNIL guidance), Australia (Spam Act 2003), Ireland (S.I. 336/2011), the Netherlands (Telecommunicatiewet), Spain (LSSI), Italy (Privacy Code), Latvia (Information Society Services Law), the United Arab Emirates (PDPL), Egypt (Personal Data Protection Law) and Qatar (Personal Data Privacy Protection Law).
 
 Decision support with sources, not legal advice.
 
@@ -117,7 +117,7 @@ Any other tool that runs a command before sending and reads its exit code can us
 
 ## Framework tools
 
-Each helper exposes the same two tools, `contact_check` and `verify_receipt`, with descriptions that tell the model when to call them: before the first cold email to anyone who is not already a customer, in the UK, US, Canada, Germany, France, Australia, Ireland, the Netherlands, Spain, Italy, Latvia or the UAE, and not for transactional email. The tools return compact text (verdict, rule, footer_text, next_step, receipt URL) rather than the whole JSON. Pass `{ format: "json" }` for objects instead.
+Each helper exposes the same two tools, `contact_check` and `verify_receipt`, with descriptions that tell the model when to call them: before the first cold email to anyone who is not already a customer, in the UK, US, Canada, Germany, France, Australia, Ireland, the Netherlands, Spain, Italy, Latvia, the UAE, Egypt or Qatar, and not for transactional email. The tools return compact text (verdict, rule, footer_text, next_step, receipt URL) rather than the whole JSON. Pass `{ format: "json" }` for objects instead.
 
 Each helper lives in its own entry point and loads its framework only when you call it, so the main `precleared` import never depends on a framework. The factories are `async` for that reason.
 

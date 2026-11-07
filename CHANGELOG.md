@@ -2,6 +2,10 @@
 
 All notable changes to this package are recorded here. The format follows Keep a Changelog, and the package follows semantic versioning.
 
+## 0.3.1 (7 November 2026)
+
+- Fourteen countries: Egypt (Personal Data Protection Law, Law 151 of 2020) and Qatar (Personal Data Privacy Protection Law, Law 13 of 2016) join the twelve in the tool descriptions and README. The rules live on the server, so older versions get the new answers too. No code changes.
+
 ## 0.3.0 (3 November 2026)
 
 - Twelve countries: Spain, Italy, Latvia and the United Arab Emirates join the eight in the tool descriptions and README. The rules themselves live on the server, so older versions get the new answers too.

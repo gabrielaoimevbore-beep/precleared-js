@@ -14,7 +14,7 @@ export const VERIFY_TOOL_NAME = "verify_receipt";
 export const CHECK_DESCRIPTION =
   "Check whether a cold or marketing email to one recipient is legal. " +
   "Call this once per address before the first cold email to anyone who is not already a customer, " +
-  "in the UK, US, Canada, Germany, France, Australia, Ireland, the Netherlands, Spain, Italy, Latvia or the UAE, " +
+  "in the UK, US, Canada, Germany, France, Australia, Ireland, the Netherlands, Spain, Italy, Latvia, the UAE, Egypt or Qatar, " +
   "including every address in a lead list. Not needed for transactional email such as invoices. " +
   "It applies the local rules (UK PECR, US CAN-SPAM, CASL and others) with live lookups " +
   "such as UK Companies House. Returns a verdict, the rule that decided it with its source, " +
