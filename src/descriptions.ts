@@ -43,7 +43,7 @@ export const ARG_DESCRIPTIONS = {
   pitch_relevant:
     "True if the pitch relates to the recipient's role or business, false if it does not. " +
     "Leave unset when unsure.",
-  sender_country: "Two-letter code for where the sender is based: GB, US, AE or CA. Default GB.",
+  sender_country: "Two-letter code for where the sender is based: GB, US, CA, DE, FR, AU, IE, NL, ES, IT, LV, AE, EG or QA. Default GB.",
   company_name:
     "The recipient's company or organisation name when you know it, for example from a CRM. Helps find " +
     "a UK company at Companies House when the domain alone does not.",
