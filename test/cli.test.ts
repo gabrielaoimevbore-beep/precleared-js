@@ -488,7 +488,7 @@ describe("precleared key", () => {
     expect(readFileSync(file, "utf8")).toBe(`${KEY}\n`);
     if (posix) expect(statSync(file).mode & 0o777).toBe(0o600);
     expect(t.output.stdout).toContain(`Saved a free key for jo@example.com in ${file}`);
-    expect(t.output.stdout).toContain("100 checks a day for their first 14 days, then 25 a day");
+    expect(t.output.stdout).toContain("100 checks a day for 14 days from their first check, then 100 a month over the API (100 a day over MCP)");
     expect(t.output.stdout + t.output.stderr).not.toContain(KEY);
   });
 
