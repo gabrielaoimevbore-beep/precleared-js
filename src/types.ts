@@ -35,7 +35,10 @@ export interface CheckInput {
    * contact them.
    */
   address_source?: AddressSource | null;
-  /** Two-letter code for where you send from: `GB`, `US`, `AE` or `CA`. Default `GB`. */
+  /**
+   * Two-letter code for where you send from: `GB`, `US`, `CA`, `DE`, `FR`, `AU`, `IE`, `NL`, `ES`, `IT`, `LV`, `AE`, `EG` or `QA`.
+   * Default `GB`.
+   */
   sender_country?: string | null;
   /** The recipient's company or organisation name, if you have it. */
   company_name?: string | null;
