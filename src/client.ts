@@ -60,7 +60,7 @@ export type FetchLike = (url: string, init: FetchRequestInit) => Promise<FetchRe
 export interface PreclearedOptions {
   /**
    * `pc_live_...` key. Optional: without one the keyless allowance applies
-   * (10 checks a day per network). When left undefined, the
+   * (3 checks a day per network). When left undefined, the
    * `PRECLEARED_API_KEY` environment variable is used if set. Pass `null` or
    * an empty string to force keyless use.
    */

@@ -2,6 +2,12 @@
 
 All notable changes to this package are recorded here. The format follows Keep a Changelog, and the package follows semantic versioning.
 
+## 0.3.2 (18 December 2026)
+
+- Allowance wording brought up to date in the README, the `precleared` command's help and its key message, and the code comments: without a key, 3 checks a day over the REST API (100 a day over MCP); a free key gets 100 checks a day for 14 days from its first check, then 100 a month over the REST API (100 a day over MCP). `precleared key` now states these terms instead of a per-day figure from the API's reply.
+- `sender_country` descriptions list all fourteen sender countries the API accepts: GB, US, CA, DE, FR, AU, IE, NL, ES, IT, LV, AE, EG and QA.
+- No other changes.
+
 ## 0.3.1 (7 November 2026)
 
 - Fourteen countries: Egypt (Personal Data Protection Law, Law 151 of 2020) and Qatar (Personal Data Privacy Protection Law, Law 13 of 2016) join the twelve in the tool descriptions and README. The rules live on the server, so older versions get the new answers too. No code changes.

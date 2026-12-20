@@ -61,7 +61,8 @@ check
   --stdin                 Read addresses from standard input, one per line.
                           Lines without an @ (phone numbers, blanks, # notes)
                           are skipped.
-  --sender-country CC     Where you send from: GB, US, AE or CA. Default GB.
+  --sender-country CC     Where you send from: GB, US, CA, DE, FR, AU, IE, NL,
+                          ES, IT, LV, AE, EG or QA. Default GB.
   --address-source SRC    How you got the addresses: published, bought,
                           scraped, given or unknown. Default unknown.
   --pitch TEXT            What you are offering, in one sentence.
@@ -80,7 +81,8 @@ check
 
 key
   Gets a free key and saves it in ~/.precleared/key, where check finds it.
-  New keys get 100 checks a day for their first 14 days, then 25 a day.
+  New keys get 100 checks a day for 14 days from their first check, then
+  100 a month over the API (100 a day over MCP).
   The key is never printed.
 
   --email ADDRESS         Required. Precleared receives it to make the key
@@ -90,7 +92,7 @@ key
   --force                 Replace a key that is already saved.
 
 The key: --key-file, then PRECLEARED_API_KEY, then ~/.precleared/key. Without
-one: 10 checks a day per network. Docs: https://precleared.dev/docs
+one: 3 checks a day per network. Docs: https://precleared.dev/docs
 Decision support with sources, not legal advice.
 `;
 
@@ -1046,10 +1048,9 @@ async function keyCommand(args: readonly string[], io: CliIO): Promise<number> {
     } catch {
       throw new CliError(`Could not save the key in ${path}. Nothing else was changed.`);
     }
-    const perDay = typeof data.free_per_day === "number" && Number.isFinite(data.free_per_day) ? data.free_per_day : 25;
     io.stdout(
       `Saved a free key for ${email} in ${path} (privacy: ${PRIVACY_URL}).\n` +
-        `New keys get 100 checks a day for their first 14 days, then ${perDay} a day. precleared check uses it from now on.\n`,
+        `New keys get 100 checks a day for 14 days from their first check, then 100 a month over the API (100 a day over MCP). precleared check uses it from now on.\n`,
     );
     if (text(io.env.PRECLEARED_API_KEY)) {
       io.stderr(`Note: PRECLEARED_API_KEY is set, and check uses it before ${path}.\n`);

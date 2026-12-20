@@ -80,7 +80,7 @@ export type RateLimitKind = "daily_limit" | "rate_limited";
 
 /**
  * HTTP 429. `kind` is `daily_limit` when the free daily allowance is used up
- * (10 keyless checks a day per network, 25 with a free key) and `rate_limited`
+ * (3 keyless checks a day per network) and `rate_limited`
  * when a key has made more than 60 checks in a minute.
  */
 export class RateLimitError extends PreclearedError {
