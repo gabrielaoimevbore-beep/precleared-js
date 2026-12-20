@@ -28,7 +28,7 @@ const result = await client.check({ recipient_email: "jane@acme.co.uk", pitch: "
 if (result.verdict === "ok_to_email") send(result.footer_text); else console.log(result.verdict, result.next_step);
 ```
 
-`check()` takes the same fields as the API: `recipient_email` or `recipient_domain`, `pitch`, `address_source` (`published`, `bought`, `scraped`, `given` or `unknown`), `sender_country` (`GB`, `US`, `AE` or `CA`, default `GB`), `existing_customer`, `pitch_relevant`, `company_number`, `company_name`, `recipient_name`, `recipient_country`, `default_recipient_country`, `suppressed` and `email`. Pass the draft in `email` (`{ subject, body, from_name, from_email }`) and the result's `email_check` says whether its footer has an opt-out, names the sender and, where the rule needs one, carries a postal address; the draft is not stored.
+`check()` takes the same fields as the API: `recipient_email` or `recipient_domain`, `pitch`, `address_source` (`published`, `bought`, `scraped`, `given` or `unknown`), `sender_country` (`GB`, `US`, `CA`, `DE`, `FR`, `AU`, `IE`, `NL`, `ES`, `IT`, `LV`, `AE`, `EG` or `QA`, default `GB`), `existing_customer`, `pitch_relevant`, `company_number`, `company_name`, `recipient_name`, `recipient_country`, `default_recipient_country`, `suppressed` and `email`. Pass the draft in `email` (`{ subject, body, from_name, from_email }`) and the result's `email_check` says whether its footer has an opt-out, names the sender and, where the rule needs one, carries a postal address; the draft is not stored.
 
 `address_source` defaults to `unknown` and is always sent (the API treats a missing value as `unknown` too). It changes verdicts, so never pass `published` unless the recipient put the address on their website or a public listing for people to contact them.
 
@@ -83,18 +83,18 @@ Each address gets one line: `send`, `hold` or `error`, with the verdict, the rul
 | --- | --- |
 | `0` | Every address may be emailed (`ok_to_email`) |
 | `2` | At least one address must be held: `consent_needed`, `blocked` or `unknown` |
-| `1` | Something could not be checked: a network problem, a bad key, the day's free checks used up, or a mistake in the command |
+| `1` | Something could not be checked: a network problem, a bad key, the free checks used up, or a mistake in the command |
 
 A hold wins over an error, so a hook that stops on `2` never sends to a held address. Treat `1` as "don't send yet".
 
 - `--stdin` reads addresses from standard input, one per line. Lines without an `@` (phone numbers, blank lines, `#` notes) are skipped. `Name <address>` and the first column of a CSV work too. Each address is checked once.
-- `--sender-country` (`GB`, `US`, `AE` or `CA`, default `GB`), `--address-source` (default `unknown`), `--pitch`, `--recipient-country` and `--default-country` are the fields `check()` takes. `PRECLEARED_SENDER_COUNTRY`, `PRECLEARED_ADDRESS_SOURCE` and `PRECLEARED_PITCH` set defaults.
+- `--sender-country` (`GB`, `US`, `CA`, `DE`, `FR`, `AU`, `IE`, `NL`, `ES`, `IT`, `LV`, `AE`, `EG` or `QA`, default `GB`), `--address-source` (default `unknown`), `--pitch`, `--recipient-country` and `--default-country` are the fields `check()` takes. `PRECLEARED_SENDER_COUNTRY`, `PRECLEARED_ADDRESS_SOURCE` and `PRECLEARED_PITCH` set defaults.
 - `--log FILE` (or `PRECLEARED_LOG`) adds a JSON line per address: the decision, verdict, rule, next step, footer requirement and receipt id. Hooks usually throw the output away, so this is where to look later.
 - Definite answers are kept for 30 days in `~/.precleared/cache.json`, so a follow-up to the same person doesn't spend another check. The file holds hashes, not addresses, and `unknown` is never kept. `--cache-days N` changes the 30 days; `--no-cache` turns it off.
 - Checks run four at a time (`--concurrency`) and start at most once a second, inside the limit of 60 a minute. After a `rate_limited` answer the command waits and tries again. After a bad key, a 402 or the end of the day's free checks it stops and says what to do.
 - `--timeout SECONDS` (default 30) per check, `--quiet` for the exit code alone, and `--via NAME` to name the tool running the command, for example `cold-cli`.
 
-The key comes from `--key-file`, then `PRECLEARED_API_KEY`, then `~/.precleared/key`, and is never printed or logged. Without one the keyless allowance applies: 10 checks a day per network. `precleared key --email you@yourcompany.com` gets a free key (100 checks a day for the first 14 days, then 25 a day) and saves it in a file only you can read. Precleared receives the address to make the key (privacy: https://precleared.dev/privacy).
+The key comes from `--key-file`, then `PRECLEARED_API_KEY`, then `~/.precleared/key`, and is never printed or logged. Without one the keyless allowance applies: 3 checks a day per network. `precleared key --email you@yourcompany.com` gets a free key (100 checks a day for 14 days from its first check, then 100 a month) and saves it in a file only you can read. Precleared receives the address to make the key (privacy: https://precleared.dev/privacy).
 
 ### In cold-cli
 
@@ -234,10 +234,10 @@ Each request has a 20 second timeout (`timeoutMs`). A check can take up to 25 se
 
 ## Allowances and limits
 
-- Without a key: 10 checks a day over the REST API, shared by everyone on the same network, and 100 a day over MCP. No sign-in needed.
-- With a free key (https://precleared.dev/get-key, no card): 100 checks a day for the first 14 days, then 25 a day over the REST API and 100 over MCP.
+- Without a key: 3 checks a day over the REST API, shared by everyone on the same network, and 100 a day over MCP. No sign-in needed.
+- With a free key (https://precleared.dev/get-key, no card): 100 checks a day for 14 days from its first check, then 100 a month over the REST API and 100 a day over MCP.
 - 60 checks a minute per key. Above that the API returns 429 `rate_limited` with `retry_after`.
-- Days run on UK time. For more, £15 a month keeps 100 checks a day, or buy a pack: £9 for 300 checks (a key's first purchase) or £39 for 2,000. Pack checks are used after the day's free checks, never expire and stack on the same key. When no credits are left the API returns 402 with `buy_url`.
+- Days run on UK time. For more, £15 a month keeps 100 checks a day, or buy a pack: £9 for 300 checks (a key's first purchase) or £39 for 2,000. Pack checks are used after the free checks, never expire and stack on the same key. When no credits are left the API returns 402 with `buy_url`.
 
 ## Configuration
 
